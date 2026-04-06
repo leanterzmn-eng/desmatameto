@@ -1,0 +1,1475 @@
+99% de armazenamento usado … Se você atingir o limite, não poderá criar, editar ou fazer upload de arquivos. Aproveite 30 GB de armazenamento pagando R$ 0 por 1 mês R$ 4,50.
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazônia em Chamas — Desmatamento no Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde-escuro: #0a1f0d;
+    --verde-medio: #1a3d1e;
+    --verde-vivo: #2d6a35;
+    --verde-claro: #4caf50;
+    --fogo: #e84118;
+    --fogo-claro: #f39c12;
+    --terra: #8B4513;
+    --bege: #f5efe6;
+    --branco: #ffffff;
+    --cinza: #b0b0b0;
+    --texto-escuro: #1a1a1a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--verde-escuro);
+    color: var(--branco);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR PERSONALIZADO */
+  .cursor {
+    width: 16px; height: 16px;
+    background: var(--fogo);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(232, 65, 24, 0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NAVEGAÇÃO */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 3rem;
+    background: linear-gradient(to bottom, rgba(10,31,13,0.95), transparent);
+    backdrop-filter: blur(2px);
+    transition: background 0.3s;
+  }
+  nav.scrolled { background: rgba(10,31,13,0.97); }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--verde-claro);
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--fogo);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--branco); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh; min-height: 700px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(232,65,24,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 30%, rgba(243,156,18,0.1) 0%, transparent 50%),
+      linear-gradient(180deg, #0a1f0d 0%, #0d1a0f 50%, #0a1208 100%);
+  }
+
+  /* Floresta SVG animada */
+  .forest-scene {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 55%;
+    overflow: hidden;
+  }
+
+  .tree {
+    position: absolute; bottom: 0;
+    opacity: 0;
+    animation: riseTree 1.5s forwards;
+  }
+  @keyframes riseTree {
+    from { transform: translateY(60px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .smoke-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(232,65,24,0.15);
+    animation: smokeRise linear infinite;
+  }
+  @keyframes smokeRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.6; }
+    100% { transform: translateY(-200px) scale(3); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 0 2rem;
+    max-width: 900px;
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--fogo);
+    background: rgba(232,65,24,0.12);
+    border: 1px solid rgba(232,65,24,0.3);
+    padding: 0.4rem 1.2rem;
+    border-radius: 2rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s 0.2s both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.4s both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--fogo-claro);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.6s both;
+  }
+
+  .hero-stats {
+    display: flex; gap: 3rem;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.8s both;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--fogo);
+    display: block;
+    line-height: 1;
+  }
+  .hero-stat .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    margin-top: 0.4rem;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeIn 1s 1.5s both;
+  }
+  .scroll-hint span {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    animation: scrollPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.5); opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* SEÇÕES */
+  section { position: relative; }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fogo);
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--fogo);
+    display: inline-block;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* DADOS SECTION */
+  #dados {
+    background: #060e07;
+    padding: 8rem 3rem;
+  }
+  .dados-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+  .dados-text p {
+    color: rgba(255,255,255,0.65);
+    line-height: 1.9;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+  }
+  .dados-text p strong {
+    color: var(--fogo-claro);
+    font-weight: 600;
+  }
+
+  /* CONTADOR ANIMADO */
+  .big-counter {
+    display: flex; align-items: baseline; gap: 0.3rem;
+    margin: 2.5rem 0;
+  }
+  .counter-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--fogo);
+    line-height: 1;
+  }
+  .counter-unit {
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+  }
+  .counter-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: -0.5rem;
+  }
+
+  /* GRÁFICO DE BARRAS */
+  .bar-chart { width: 100%; }
+  .bar-item {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .bar-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    width: 40px; flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1; height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(to right, var(--verde-vivo), var(--fogo));
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bar-fill.peak { background: linear-gradient(to right, var(--fogo), #c0392b); }
+  .bar-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.6);
+    width: 60px; text-align: right; flex-shrink: 0;
+  }
+  .chart-title {
+    font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 1rem;
+  }
+
+  /* MAPA SECTION */
+  #mapa {
+    background: #070f08;
+    padding: 8rem 3rem;
+    overflow: hidden;
+  }
+  .mapa-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .mapa-header { margin-bottom: 4rem; }
+  .mapa-desc {
+    color: rgba(255,255,255,0.6);
+    max-width: 500px;
+    line-height: 1.8;
+    margin-top: 1rem;
+  }
+
+  /* SVG Mapa */
+  .mapa-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  #brasil-svg { width: 100%; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5)); }
+  .estado-tooltip {
+    position: absolute;
+    background: rgba(10,31,13,0.95);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+  }
+  .estado-tooltip .t-name {
+    font-weight: 600; font-size: 0.9rem; color: var(--verde-claro);
+    margin-bottom: 0.25rem;
+  }
+  .estado-tooltip .t-val { color: var(--fogo-claro); }
+
+  .mapa-legend {
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .legend-title {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.5rem;
+  }
+  .legend-bar {
+    height: 12px; border-radius: 6px;
+    background: linear-gradient(to right, #1a5c1f, #ffa500, #c0392b);
+    margin-bottom: 0.4rem;
+  }
+  .legend-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: rgba(255,255,255,0.4);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .top-estados { margin-top: 2rem; }
+  .estado-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .estado-item:hover { padding-left: 0.5rem; }
+  .estado-rank {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.25);
+    width: 24px;
+  }
+  .estado-name { flex: 1; font-size: 0.9rem; font-weight: 500; }
+  .estado-km {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--fogo);
+  }
+  .estado-bar-mini {
+    width: 60px; height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px; overflow: hidden;
+  }
+  .estado-bar-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--fogo-claro), var(--fogo));
+    border-radius: 2px;
+  }
+
+  /* CAUSAS SECTION */
+  #causas {
+    background: linear-gradient(180deg, #070f08 0%, #0d1a0e 100%);
+    padding: 8rem 3rem;
+  }
+  .causas-inner { max-width: 1200px; margin: 0 auto; }
+  .causas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 4rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .causa-card {
+    background: #0a1a0c;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .causa-card:hover { background: #0f2212; }
+  .causa-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .causa-card:hover::before { opacity: 1; }
+  .causa-card:nth-child(1)::before { background: var(--fogo); }
+  .causa-card:nth-child(2)::before { background: #f39c12; }
+  .causa-card:nth-child(3)::before { background: #8B4513; }
+  .causa-card:nth-child(4)::before { background: #3498db; }
+  .causa-card:nth-child(5)::before { background: #9b59b6; }
+  .causa-card:nth-child(6)::before { background: #e74c3c; }
+
+  .causa-icon {
+    font-size: 2rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+  .causa-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .causa-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--fogo);
+    margin-bottom: 0.75rem;
+  }
+  .causa-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+  }
+
+  /* CONSEQUÊNCIAS */
+  #consequencias {
+    background: #060e07;
+    padding: 8rem 3rem;
+  }
+  .consq-inner { max-width: 1200px; margin: 0 auto; }
+
+  .timeline {
+    position: relative;
+    margin-top: 4rem;
+    padding-left: 3rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--fogo), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -3rem;
+    top: 0.4rem;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--fogo);
+    box-shadow: 0 0 0 3px rgba(232,65,24,0.2);
+    transform: translateX(-4.5px);
+  }
+  .timeline-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--fogo);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .timeline-desc {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+  .highlight-stat {
+    display: inline-block;
+    background: rgba(232,65,24,0.12);
+    border: 1px solid rgba(232,65,24,0.25);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--fogo-claro);
+    margin: 0 0.1rem;
+  }
+
+  /* SOLUÇÕES */
+  #solucoes {
+    background: linear-gradient(180deg, #060e07 0%, #0d2010 100%);
+    padding: 8rem 3rem;
+  }
+  .sol-inner { max-width: 1200px; margin: 0 auto; }
+  .sol-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .sol-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(76,175,80,0.12);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sol-card:hover {
+    border-color: rgba(76,175,80,0.35);
+    background: rgba(76,175,80,0.05);
+    transform: translateY(-4px);
+  }
+  .sol-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(to right, var(--verde-vivo), var(--verde-claro));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .sol-card:hover::after { transform: scaleX(1); }
+  .sol-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(76,175,80,0.15);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .sol-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--verde-claro);
+  }
+  .sol-desc {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.75;
+  }
+
+  /* QUIZ */
+  #quiz {
+    background: #060e07;
+    padding: 8rem 3rem;
+  }
+  .quiz-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .quiz-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 3rem;
+    margin-top: 3rem;
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+  .quiz-options {
+    display: flex; flex-direction: column; gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    color: rgba(255,255,255,0.8);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .quiz-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.25);
+    transform: translateX(4px);
+  }
+  .quiz-btn.correct { background: rgba(76,175,80,0.15); border-color: var(--verde-claro); color: var(--verde-claro); }
+  .quiz-btn.wrong { background: rgba(232,65,24,0.15); border-color: var(--fogo); color: var(--fogo); }
+  .quiz-feedback {
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(76,175,80,0.1); color: var(--verde-claro); }
+  .quiz-feedback.wrong-fb { background: rgba(232,65,24,0.1); color: var(--fogo); }
+  .quiz-progress {
+    display: flex; gap: 0.4rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .q-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.3s;
+  }
+  .q-dot.done { background: var(--verde-claro); }
+  .q-dot.current { background: var(--fogo); }
+  .quiz-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--verde-claro);
+    display: none;
+  }
+  .next-btn {
+    display: none;
+    margin-top: 1rem;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .next-btn:hover { border-color: var(--branco); color: var(--branco); }
+
+  /* CALL TO ACTION */
+  #acao {
+    background: linear-gradient(135deg, #0d1f0f 0%, #1a3d1e 50%, #0d1f0f 100%);
+    padding: 10rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #acao::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(232,65,24,0.12) 0%, transparent 70%);
+  }
+  .acao-inner { position: relative; max-width: 700px; margin: 0 auto; }
+  .acao-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+  .acao-title em { font-style: italic; color: var(--verde-claro); }
+  .acao-desc {
+    color: rgba(255,255,255,0.6);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+  .acao-links {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-primary {
+    background: var(--verde-vivo);
+    color: var(--branco);
+    border: none;
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: #3d8b42; transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.6); color: var(--branco); }
+
+  /* FOOTER */
+  footer {
+    background: #030a04;
+    padding: 3rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,255,255,0.3);
+    font-size: 1rem;
+  }
+  .footer-note {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.2);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* SEPARADOR FLORESTA */
+  .forest-divider {
+    height: 120px;
+    background: linear-gradient(to bottom, transparent, #060e07);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* DESTAQUES / PULL QUOTES */
+  .pull-quote {
+    border-left: 3px solid var(--fogo);
+    padding: 1rem 1.5rem;
+    margin: 2rem 0;
+    background: rgba(232,65,24,0.05);
+    border-radius: 0 8px 8px 0;
+  }
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: rgba(255,255,255,0.8) !important;
+    line-height: 1.6;
+    margin: 0 !important;
+  }
+
+  /* RESPONSIVO */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+    .dados-grid, .mapa-container { grid-template-columns: 1fr; gap: 3rem; }
+    .causas-grid { grid-template-columns: 1fr 1fr; }
+    .sol-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    section { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+    .footer-inner { flex-direction: column; gap: 1rem; text-align: center; }
+    .footer-note { text-align: center; }
+  }
+  @media (max-width: 600px) {
+    .causas-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: column; gap: 1.5rem; align-items: center; }
+    .nav-links { display: none; }
+  }
+
+  /* ANIMAÇÃO ENTER */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* NÚMERO TICK */
+  .ticker { display: inline-block; }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">🌿 Amazônia em Chamas</div>
+  <ul class="nav-links">
+    <li><a href="#dados">Dados</a></li>
+    <li><a href="#mapa">Mapa</a></li>
+    <li><a href="#causas">Causas</a></li>
+    <li><a href="#consequencias">Impactos</a></li>
+    <li><a href="#solucoes">Soluções</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Fumaça animada -->
+  <div class="forest-scene" id="forest-scene"></div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">⚠ Crise Ambiental Urgente</span>
+    <h1 class="hero-title">
+      Amazônia<br>
+      <em>em Chamas</em>
+    </h1>
+    <p class="hero-subtitle">
+      A maior floresta tropical do planeta está desaparecendo a uma velocidade alarmante. Cada minuto que passa, árvores centenárias são derrubadas — e com elas, o futuro do clima global.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="num" id="hero-num1">700</span>
+        <span class="label">mil km² perdidos<br>no último século</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num" id="hero-num2">11.568</span>
+        <span class="label">km² desmatados<br>em 2022 (PRODES)</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num" id="hero-num3">17%</span>
+        <span class="label">da Amazônia já<br>destruída</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Role para saber mais</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- DADOS -->
+<section id="dados">
+  <div class="dados-grid">
+    <div class="dados-text reveal">
+      <div class="section-label">Números que assustam</div>
+      <h2 class="section-title">Uma tragédia medida em quilômetros quadrados</h2>
+
+      <p>O Brasil abriga <strong>60% da floresta amazônica</strong>, o maior bioma tropical do planeta. Mas nas últimas décadas, a devastação transformou essa herança natural em uma emergência climática de escala global.</p>
+
+      <div class="big-counter">
+        <span class="counter-num ticker" data-target="800000" data-suffix="">800.000</span>
+        <span class="counter-unit">km²</span>
+      </div>
+      <p class="counter-label">de floresta desmatada até hoje na Amazônia brasileira</p>
+
+      <p>O pico histórico de desmatamento ocorreu nos anos 1990-2000, chegando a impressionantes <strong>27.000 km² por ano</strong>. Embora tenha caído após 2004 com o Plano de Ação para Prevenção e Controle do Desmatamento, os números voltaram a subir nos anos seguintes.</p>
+
+      <div class="pull-quote">
+        <p>"Se continuarmos no ritmo atual, a Amazônia pode atingir um ponto de não retorno — transformando-se irreversivelmente em savana e liberando décadas de carbono acumulado."</p>
+      </div>
+
+      <p>Em 2022, o INPE registrou <strong>11.568 km²</strong> desmatados só na Amazônia. Em 2023, com o novo governo, houve uma queda de 50% — mas o Cerrado, a Mata Atlântica e o Pantanal ainda sangram silenciosamente.</p>
+    </div>
+
+    <div class="reveal">
+      <p class="chart-title">Desmatamento anual na Amazônia (km²)</p>
+      <div class="bar-chart" id="bar-chart">
+        <!-- Renderizado por JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAPA -->
+<section id="mapa">
+  <div class="mapa-inner">
+    <div class="mapa-header reveal">
+      <div class="section-label">Distribuição geográfica</div>
+      <h2 class="section-title">Onde a floresta desaparece</h2>
+      <p class="mapa-desc">O "Arco do Desmatamento" concentra a maior parte da destruição — uma faixa que vai do Pará ao Mato Grosso, passando por Rondônia, Acre e Amazonas. Passe o mouse sobre o mapa para ver os dados.</p>
+    </div>
+
+    <div class="mapa-container">
+      <div style="position:relative;">
+        <div class="estado-tooltip" id="tooltip">
+          <div class="t-name" id="tt-name">Estado</div>
+          <div class="t-val" id="tt-val">—</div>
+        </div>
+        <!-- Mapa SVG simplificado do Brasil -->
+        <svg id="brasil-svg" viewBox="0 0 500 560" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow-am" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e84118" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#e84118" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Fundo sutil -->
+          <rect width="500" height="560" fill="rgba(10,31,13,0)" rx="12"/>
+
+          <!-- ESTADOS SIMPLIFICADOS (formas aproximadas) -->
+          <!-- Amazonas -->
+          <path class="estado-path" data-estado="Amazonas" data-km="10024" d="M80,60 L240,50 L260,120 L250,200 L200,240 L140,250 L90,220 L70,160 Z" fill="#3d1010" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Pará -->
+          <path class="estado-path" data-estado="Pará" data-km="8974" d="M240,50 L350,40 L370,80 L380,160 L340,220 L280,240 L250,200 L260,120 Z" fill="#4a1515" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Mato Grosso -->
+          <path class="estado-path" data-estado="Mato Grosso" data-km="9001" d="M200,240 L340,220 L360,300 L320,360 L240,370 L200,320 Z" fill="#5c1a1a" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Rondônia -->
+          <path class="estado-path" data-estado="Rondônia" data-km="4158" d="M140,250 L200,240 L200,320 L160,340 L120,300 Z" fill="#6b2020" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Acre -->
+          <path class="estado-path" data-estado="Acre" data-km="1626" d="M70,220 L140,250 L120,300 L80,290 L60,260 Z" fill="#7a2828" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Roraima -->
+          <path class="estado-path" data-estado="Roraima" data-km="881" d="M150,30 L240,50 L240,90 L180,100 L150,70 Z" fill="#2d0d0d" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Amapá -->
+          <path class="estado-path" data-estado="Amapá" data-km="384" d="M350,40 L410,30 L420,80 L380,90 L370,80 Z" fill="#1f0a0a" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Tocantins -->
+          <path class="estado-path" data-estado="Tocantins" data-km="2229" d="M340,220 L380,200 L400,270 L380,340 L340,360 L320,300 Z" fill="#3d1515" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Maranhão -->
+          <path class="estado-path" data-estado="Maranhão" data-km="769" d="M350,40 L420,60 L430,130 L400,160 L380,160 L380,100 Z" fill="#2a0f0f" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Mato Grosso do Sul -->
+          <path class="estado-path" data-estado="Mato Grosso do Sul" data-km="824" d="M240,370 L320,360 L330,430 L280,460 L230,440 Z" fill="#291010" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Goiás -->
+          <path class="estado-path" data-estado="Goiás" data-km="486" d="M320,360 L380,340 L400,400 L360,440 L330,430 Z" fill="#221010" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Bahia -->
+          <path class="estado-path" data-estado="Bahia" data-km="426" d="M380,200 L450,200 L460,310 L420,360 L380,340 L360,280 Z" fill="#1e0e0e" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Outros estados (menores) -->
+          <path class="estado-path" data-estado="Minas Gerais" data-km="132" d="M380,340 L440,340 L450,400 L400,420 L360,400 Z" fill="#150a0a" stroke="#1a3d1e" stroke-width="1.5"/>
+          <path class="estado-path" data-estado="São Paulo" data-km="9" d="M340,420 L400,420 L410,470 L360,480 L330,460 Z" fill="#0f0808" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Sul -->
+          <path class="estado-path" data-estado="Paraná" data-km="90" d="M300,460 L360,460 L370,510 L310,520 L290,500 Z" fill="#100909" stroke="#1a3d1e" stroke-width="1.5"/>
+          <path class="estado-path" data-estado="Santa Catarina" data-km="42" d="M290,500 L340,500 L340,540 L290,545 Z" fill="#0d0808" stroke="#1a3d1e" stroke-width="1.5"/>
+          <path class="estado-path" data-estado="Rio Grande do Sul" data-km="38" d="M270,540 L340,545 L330,580 L270,580 Z" fill="#0d0808" stroke="#1a3d1e" stroke-width="1.5"/>
+          <!-- Nordeste simplificado -->
+          <path class="estado-path" data-estado="Piauí" data-km="139" d="M400,130 L440,120 L450,200 L410,210 L390,180 Z" fill="#180b0b" stroke="#1a3d1e" stroke-width="1.5"/>
+          <path class="estado-path" data-estado="Ceará" data-km="85" d="M430,100 L470,90 L475,140 L445,145 Z" fill="#130909" stroke="#1a3d1e" stroke-width="1.5"/>
+          <path class="estado-path" data-estado="Pernambuco" data-km="54" d="M440,200 L490,190 L490,230 L440,240 Z" fill="#110808" stroke="#1a3d1e" stroke-width="1.5"/>
+
+          <!-- Ponto de destaque Pará/Amazonas -->
+          <circle cx="165" cy="150" r="25" fill="url(#glow-am)" />
+
+          <!-- Legenda de texto -->
+          <text x="165" y="146" text-anchor="middle" fill="rgba(255,100,100,0.9)" font-size="10" font-family="DM Sans" font-weight="600">ARCO DO</text>
+          <text x="165" y="158" text-anchor="middle" fill="rgba(255,100,100,0.9)" font-size="10" font-family="DM Sans" font-weight="600">DESMATAMENTO</text>
+        </svg>
+      </div>
+
+      <div class="mapa-legend reveal">
+        <div>
+          <p class="legend-title">Intensidade de desmatamento</p>
+          <div class="legend-bar"></div>
+          <div class="legend-labels">
+            <span>Baixa</span>
+            <span>Média</span>
+            <span>Alta</span>
+          </div>
+        </div>
+
+        <div class="top-estados">
+          <p class="legend-title">Top estados (km² desmatados, acumulado)</p>
+          <div id="estados-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAUSAS -->
+<section id="causas">
+  <div class="causas-inner">
+    <div class="reveal">
+      <div class="section-label">Por que acontece</div>
+      <h2 class="section-title">As raízes do desmatamento</h2>
+    </div>
+    <div class="causas-grid reveal">
+      <div class="causa-card">
+        <span class="causa-icon">🐄</span>
+        <h3 class="causa-name">Pecuária extensiva</h3>
+        <p class="causa-pct">▲ 65–80% do desmatamento amazônico</p>
+        <p class="causa-desc">A conversão de floresta em pastagem é a maior causa isolada de desmatamento no Brasil. O país possui o maior rebanho bovino comercial do mundo — cerca de 220 milhões de cabeças.</p>
+      </div>
+      <div class="causa-card">
+        <span class="causa-icon">🌱</span>
+        <h3 class="causa-name">Agricultura de soja</h3>
+        <p class="causa-pct">▲ 12–17% do desmatamento total</p>
+        <p class="causa-desc">O Brasil é o maior exportador de soja do mundo. A pressão por novas áreas agrícolas, especialmente no Cerrado e na fronteira amazônica, impulsiona o desmatamento direto e indireto.</p>
+      </div>
+      <div class="causa-card">
+        <span class="causa-icon">🌲</span>
+        <h3 class="causa-name">Exploração madeireira</h3>
+        <p class="causa-pct">▲ Ilegal em grande parte</p>
+        <p class="causa-desc">A extração ilegal de madeira nobre — como mogno, ipê e cedro — precede frequentemente o desmatamento total, abrindo caminhos que facilitam novas invasões na floresta.</p>
+      </div>
+      <div class="causa-card">
+        <span class="causa-icon">⛏️</span>
+        <h3 class="causa-name">Mineração ilegal</h3>
+        <p class="causa-pct">▲ Garimpo em expansão</p>
+        <p class="causa-desc">O garimpo ilegal de ouro devastou territórios indígenas como o Yanomami. Além de destruir floresta, contamina rios com mercúrio e ameaça comunidades tradicionais inteiras.</p>
+      </div>
+      <div class="causa-card">
+        <span class="causa-icon">🔥</span>
+        <h3 class="causa-name">Queimadas e incêndios</h3>
+        <p class="causa-pct">▲ Pico em 2019 (+75% vs 2018)</p>
+        <p class="causa-desc">Queimadas são frequentemente usadas para "limpar" áreas já desmatadas. Em 2019, o Brasil registrou o maior número de focos de incêndio em anos — mais de 89.000 registrados pelo INPE.</p>
+      </div>
+      <div class="causa-card">
+        <span class="causa-icon">🏗️</span>
+        <h3 class="causa-name">Obras de infraestrutura</h3>
+        <p class="causa-pct">▲ Rodovias e hidrelétricas</p>
+        <p class="causa-desc">Rodovias como a BR-163 e hidrelétricas como Belo Monte abriram vastas regiões da floresta à colonização e especulação fundiária, acelerando o desmatamento nas proximidades.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSEQUÊNCIAS -->
+<section id="consequencias">
+  <div class="consq-inner">
+    <div class="reveal">
+      <div class="section-label">Impactos globais e locais</div>
+      <h2 class="section-title">O que se perde com a floresta</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <p class="timeline-year">CLIMA GLOBAL</p>
+        <h3 class="timeline-title">Emissões de carbono e mudanças climáticas</h3>
+        <p class="timeline-desc">A Amazônia armazena entre <span class="highlight-stat">150–200 bilhões de toneladas</span> de carbono. Quando desmatada e queimada, esse carbono vai para a atmosfera. Estudos mostram que partes da Amazônia já emitem mais CO₂ do que absorvem — um ponto de inflexão histórico e preocupante.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">ÁGUA E CLIMA REGIONAL</p>
+        <h3 class="timeline-title">Rios voadores e a crise hídrica</h3>
+        <p class="timeline-desc">A Amazônia gera os chamados "rios voadores" — correntes de vapor d'água que abastecem chuvas em todo o Brasil. O desmatamento já está secando rios e reduzindo as chuvas no Sudeste e no Sul. São Paulo sofreu sua pior crise hídrica em 2014-2015 em parte por isso.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">BIODIVERSIDADE</p>
+        <h3 class="timeline-title">A maior extinção em massa dos últimos 65 milhões de anos</h3>
+        <p class="timeline-desc">A Amazônia abriga <span class="highlight-stat">10% de todas as espécies da Terra</span>. O desmatamento empurra espécies para a extinção antes mesmo de serem descobertas. Estima-se que dezenas de espécies desaparecem por dia em todo o planeta — a maioria na Amazônia.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">POVOS ORIGINÁRIOS</p>
+        <h3 class="timeline-title">Genocídio cultural e expulsão de terras</h3>
+        <p class="timeline-desc">Mais de <span class="highlight-stat">300 povos indígenas</span> vivem na Amazônia brasileira. A invasão de suas terras por garimpeiros, madeireiros e grileiros ameaça não só suas vidas, mas também os conhecimentos milenares que carregam sobre a floresta.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">PONTO DE NÃO-RETORNO</p>
+        <h3 class="timeline-title">O risco do "dieback" amazônico</h3>
+        <p class="timeline-desc">Cientistas alertam que entre <span class="highlight-stat">20% e 25%</span> de desmatamento pode ativar um ponto crítico irreversível: a savana substituiria a floresta em um processo que se auto-alimenta, independente de nossas ações futuras. Já estamos em <span class="highlight-stat">17%</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUÇÕES -->
+<section id="solucoes">
+  <div class="sol-inner">
+    <div class="reveal">
+      <div class="section-label">Ainda há esperança</div>
+      <h2 class="section-title">Caminhos para reverter a crise</h2>
+    </div>
+    <div class="sol-grid">
+      <div class="sol-card reveal">
+        <div class="sol-num">01</div>
+        <h3 class="sol-title">Fiscalização e tecnologia</h3>
+        <p class="sol-desc">O sistema PRODES/DETER do INPE usa imagens de satélite para monitorar o desmatamento em tempo quase real. Quando efetivamente usado pelo Estado, esse sistema reduziu o desmatamento em mais de 70% entre 2004 e 2012.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-num">02</div>
+        <h3 class="sol-title">Demarcação de terras indígenas</h3>
+        <p class="sol-desc">Territórios indígenas demarcados têm taxas de desmatamento dramaticamente menores que áreas similares. Os povos indígenas são os melhores guardiões da floresta — protegê-los é proteger o bioma.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-num">03</div>
+        <h3 class="sol-title">Bioeconomia e floresta em pé</h3>
+        <p class="sol-desc">O açaí, a castanha, os óleos vegetais e o turismo sustentável mostram que a floresta em pé vale mais do que a terra nua. Modelos de bioeconomia podem tornar a conservação economicamente competitiva.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-num">04</div>
+        <h3 class="sol-title">Restauração florestal</h3>
+        <p class="sol-desc">O Brasil assumiu o compromisso de restaurar 12 milhões de hectares de floresta. Iniciativas como a Coalizão Brasil Clima, Florestas e Agricultura reúnem empresas e governos em metas concretas de reflorestamento.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-num">05</div>
+        <h3 class="sol-title">Pressão de mercado e cadeias produtivas</h3>
+        <p class="sol-desc">Grandes compradores internacionais de soja, carne e madeira estão exigindo certificação de origem "desmatamento zero". Essa pressão pode transformar a lógica econômica que alimenta a destruição da floresta.</p>
+      </div>
+      <div class="sol-card reveal">
+        <div class="sol-num">06</div>
+        <h3 class="sol-title">Financiamento climático global</h3>
+        <p class="sol-desc">O Fundo Amazônia, financiado principalmente pela Noruega e Alemanha, já captou mais de R$ 4 bilhões. Em 2023 foi reativado após anos paralisado. Mecanismos como o REDD+ pagam países por reduzir emissões florestais.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="quiz-inner">
+    <div class="reveal">
+      <div class="section-label">Teste seu conhecimento</div>
+      <h2 class="section-title">O quanto você sabe sobre a Amazônia?</h2>
+    </div>
+    <div class="quiz-box reveal">
+      <div class="quiz-progress" id="quiz-progress"></div>
+      <div id="quiz-content">
+        <p class="quiz-question" id="q-text"></p>
+        <div class="quiz-options" id="q-options"></div>
+        <div class="quiz-feedback" id="q-feedback"></div>
+        <button class="next-btn" id="next-btn">Próxima pergunta →</button>
+      </div>
+      <div id="quiz-end" style="display:none; text-align:center;">
+        <p style="color:rgba(255,255,255,0.5); margin-bottom:1rem; font-size:0.9rem;">Sua pontuação</p>
+        <div class="quiz-score" id="quiz-score-display"></div>
+        <p style="color:rgba(255,255,255,0.5); margin-top:0.5rem; font-size:0.85rem;" id="quiz-msg"></p>
+        <button class="next-btn" style="display:block; margin:1.5rem auto 0;" onclick="resetQuiz()">Jogar novamente</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALL TO ACTION -->
+<section id="acao">
+  <div class="acao-inner reveal">
+    <h2 class="acao-title">
+      A floresta precisa<br>
+      <em>de você agora.</em>
+    </h2>
+    <p class="acao-desc">
+      Cada ação conta — desde a pressão política até escolhas de consumo. O desmatamento não é inevitável: provamos isso entre 2004 e 2012, quando reduzimos 70% da taxa em menos de uma década.
+    </p>
+    <div class="acao-links">
+      <a href="https://www.imazon.org.br" target="_blank" class="btn-primary">Imazon — Instituto de Pesquisa</a>
+      <a href="https://www.inpe.br/queimadas" target="_blank" class="btn-outline">Monitor de Queimadas (INPE)</a>
+      <a href="https://www.wwf.org.br" target="_blank" class="btn-outline">WWF Brasil</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">🌿 Amazônia em Chamas</div>
+    <div class="footer-note">
+      Dados: INPE/PRODES, MapBiomas, WWF, IMAZON, Science (2021)<br>
+      Site educativo — 2024
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+document.querySelectorAll('a, button, .causa-card, .sol-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = '24px'; cursor.style.height = '24px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = '16px'; cursor.style.height = '16px'; });
+});
+
+// NAV SCROLL
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// FOREST HERO PARTICLES
+const forestScene = document.getElementById('forest-scene');
+function createSmoke() {
+  const s = document.createElement('div');
+  s.className = 'smoke-particle';
+  const size = 20 + Math.random() * 40;
+  s.style.cssText = `width:${size}px;height:${size}px;left:${10+Math.random()*80}%;bottom:${Math.random()*30}%;animation-duration:${4+Math.random()*5}s;animation-delay:${Math.random()*3}s;opacity:${0.3+Math.random()*0.4};background:rgba(${232+Math.random()*20},${65+Math.random()*30},24,0.12);`;
+  forestScene.appendChild(s);
+  setTimeout(() => s.remove(), 10000);
+}
+setInterval(createSmoke, 600);
+for(let i=0;i<8;i++) createSmoke();
+
+// BAR CHART
+const chartData = [
+  { year: '2000', val: 18226, max: 27000 },
+  { year: '2004', val: 27772, max: 27000, peak: true },
+  { year: '2008', val: 12911, max: 27000 },
+  { year: '2012', val: 4571, max: 27000 },
+  { year: '2016', val: 7893, max: 27000 },
+  { year: '2019', val: 10129, max: 27000 },
+  { year: '2021', val: 13235, max: 27000 },
+  { year: '2022', val: 11568, max: 27000 },
+  { year: '2023', val: 5703, max: 27000 },
+];
+const chartEl = document.getElementById('bar-chart');
+chartData.forEach(d => {
+  const pct = (d.val / 28000 * 100).toFixed(1);
+  chartEl.innerHTML += `<div class="bar-item">
+    <span class="bar-year">${d.year}</span>
+    <div class="bar-track"><div class="bar-fill${d.peak?' peak':''}" data-pct="${pct}"></div></div>
+    <span class="bar-val">${d.val.toLocaleString('pt-BR')}</span>
+  </div>`;
+});
+
+// ESTADOS MAPA
+const estadosData = [
+  { nome: 'Pará', km: 109000 },
+  { nome: 'Mato Grosso', km: 95000 },
+  { nome: 'Amazonas', km: 44000 },
+  { nome: 'Rondônia', km: 38000 },
+  { nome: 'Maranhão', km: 28000 },
+  { nome: 'Acre', km: 16000 },
+  { nome: 'Tocantins', km: 14000 },
+];
+const listEl = document.getElementById('estados-list');
+estadosData.forEach((e, i) => {
+  const pct = (e.km / 109000 * 100).toFixed(0);
+  listEl.innerHTML += `<div class="estado-item">
+    <span class="estado-rank">${(i+1).toString().padStart(2,'0')}</span>
+    <span class="estado-name">${e.nome}</span>
+    <div class="estado-bar-mini"><div class="estado-bar-fill" style="width:${pct}%"></div></div>
+    <span class="estado-km">${e.km.toLocaleString('pt-BR')} km²</span>
+  </div>`;
+});
+
+// MAPA TOOLTIP
+const tooltip = document.getElementById('tooltip');
+document.querySelectorAll('.estado-path').forEach(path => {
+  path.addEventListener('mouseenter', (e) => {
+    const nome = path.dataset.estado;
+    const km = parseInt(path.dataset.km);
+    document.getElementById('tt-name').textContent = nome;
+    document.getElementById('tt-val').textContent = `${km.toLocaleString('pt-BR')} km² desmatados`;
+    tooltip.style.opacity = '1';
+    path.style.opacity = '0.7';
+  });
+  path.addEventListener('mouseleave', () => {
+    tooltip.style.opacity = '0';
+    path.style.opacity = '1';
+  });
+  path.addEventListener('mousemove', e => {
+    const rect = path.closest('svg').getBoundingClientRect();
+    const x = e.clientX - rect.left + 10;
+    const y = e.clientY - rect.top - 40;
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  });
+  path.style.cursor = 'pointer';
+  path.style.transition = 'opacity 0.2s';
+});
+
+// INTERSECTION OBSERVER
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Animar barras
+      if (entry.target.classList.contains('dados-grid') || entry.target.querySelector('.bar-fill')) {
+        setTimeout(() => {
+          document.querySelectorAll('.bar-fill').forEach(b => {
+            b.style.width = b.dataset.pct + '%';
+          });
+        }, 200);
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// TIMELINE ITEMS
+const tlObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.timeline-item').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.12) + 's';
+  tlObserver.observe(el);
+});
+
+// QUIZ
+const quizData = [
+  {
+    q: "Qual porcentagem da Amazônia já foi desmatada?",
+    opts: ["Cerca de 5%", "Cerca de 17%", "Cerca de 35%", "Mais de 50%"],
+    correct: 1,
+    feedback: "Correto! Aproximadamente 17% da Amazônia já foi destruída. Cientistas estimam que entre 20-25% pode ser o ponto de não retorno."
+  },
+  {
+    q: "Qual é a principal causa do desmatamento na Amazônia?",
+    opts: ["Extração de madeira", "Mineração ilegal", "Pecuária extensiva", "Construção de rodovias"],
+    correct: 2,
+    feedback: "Exatamente! A pecuária é responsável por 65-80% do desmatamento amazônico, sendo a maior causa isolada."
+  },
+  {
+    q: "O que são os 'rios voadores' da Amazônia?",
+    opts: ["Rios que secam periodicamente", "Correntes de vapor d'água que distribuem chuvas", "Espécies de peixes migratórios", "Afluentes subterrâneos"],
+    correct: 1,
+    feedback: "Isso mesmo! Os rios voadores são correntes de umidade geradas pela floresta que levam chuva para todo o Brasil, incluindo São Paulo."
+  },
+  {
+    q: "Em que período o desmatamento na Amazônia teve maior redução?",
+    opts: ["1985–1995", "2004–2012", "1995–2000", "2015–2020"],
+    correct: 1,
+    feedback: "Correto! Entre 2004 e 2012, o desmatamento caiu mais de 70%, provando que é possível reverter a tendência com políticas públicas firmes."
+  },
+  {
+    q: "Quantos povos indígenas vivem na Amazônia brasileira?",
+    opts: ["Cerca de 50", "Cerca de 150", "Mais de 300", "Apenas 10 grupos isolados"],
+    correct: 2,
+    feedback: "Certo! Mais de 300 povos indígenas habitam a Amazônia brasileira, muitos deles com culturas e línguas únicas ainda em risco."
+  }
+];
+let currentQ = 0, score = 0, answered = false;
+
+function buildProgress() {
+  const prog = document.getElementById('quiz-progress');
+  prog.innerHTML = '';
+  quizData.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i < currentQ ? ' done' : i === currentQ ? ' current' : '');
+    prog.appendChild(d);
+  });
+}
+
+function loadQuestion() {
+  if (currentQ >= quizData.length) { showEnd(); return; }
+  answered = false;
+  const q = quizData[currentQ];
+  document.getElementById('q-text').textContent = q.q;
+  const optEl = document.getElementById('q-options');
+  optEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answer(i, btn));
+    optEl.appendChild(btn);
+  });
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'quiz-feedback'; fb.style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  buildProgress();
+}
+
+function answer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[currentQ];
+  const isCorrect = idx === q.correct;
+  if (isCorrect) { score++; btn.classList.add('correct'); }
+  else { btn.classList.add('wrong'); document.querySelectorAll('.quiz-btn')[q.correct].classList.add('correct'); }
+  const fb = document.getElementById('q-feedback');
+  fb.textContent = q.feedback;
+  fb.className = 'quiz-feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.style.display = 'block';
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'inline-block';
+  nb.textContent = currentQ < quizData.length - 1 ? 'Próxima pergunta →' : 'Ver resultado';
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  currentQ++;
+  loadQuestion();
+});
+
+function showEnd() {
+  document.getElementById('quiz-content').style.display = 'none';
+  const endEl = document.getElementById('quiz-end');
+  endEl.style.display = 'block';
+  document.getElementById('quiz-score-display').style.display = 'block';
+  document.getElementById('quiz-score-display').textContent = score + '/' + quizData.length;
+  const msgs = ['Continue estudando! A floresta precisa de defensores informados.', 'Bom conhecimento! Você já entende os desafios da Amazônia.', 'Excelente! Você é um(a) verdadeiro(a) guardião(ã) da floresta! 🌿'];
+  const msgIdx = score <= 2 ? 0 : score <= 4 ? 1 : 2;
+  document.getElementById('quiz-msg').textContent = msgs[msgIdx];
+}
+
+function resetQuiz() {
+  currentQ = 0; score = 0;
+  document.getElementById('quiz-content').style.display = 'block';
+  document.getElementById('quiz-end').style.display = 'none';
+  document.getElementById('quiz-score-display').style.display = 'none';
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
